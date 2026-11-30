@@ -4,9 +4,11 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import java.time.Instant;
-import jakarta.persistence.Id;
+import org.jspecify.annotations.Nullable;
+
 /// The rows in history of administrator removals. Rows are only added,
 /// never changed, because `Administartor.recative()` clears `removeAt` and
 /// `removeBy` and would otherwise erase who removed whom.
@@ -27,7 +29,7 @@ public class AdminRemovalLog {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private long id;
+    private @Nullable Long id;
 
     @Column(name = "administrator_id", nullable = false)
     private Long administratorId;
@@ -39,7 +41,7 @@ public class AdminRemovalLog {
     private String event;
 
     @Column(name="occurred_at", nullable = false)
-    private Instant occurredAt= Instant.now();
+    private Instant occurredAt;
 
     @Column(name="administrator_name", nullable = false, length = 100)
     private String administratorName;
@@ -58,18 +60,23 @@ public class AdminRemovalLog {
 /// @param actorId         the administrator who did it
 /// @param actorName       the administrator who did it
 /// @param event           what happened, at most 30 characters
+/// @param occurredAt      when the event happened
 /// @param device          the device used
     public AdminRemovalLog(Long administratorId, String administratorName, Long actorId, String actorName,
-         String event, String device) {
+            String event, Instant occurredAt, String device) {
         this.administratorId = administratorId;
         this.administratorName = administratorName;
         this.actorId = actorId;
         this.actorName = actorName;
         this.event = event;
+        this.occurredAt = occurredAt;
         this.device = device;
     }
 
-    public long getId() {
+    public Long getId() {
+        if (id == null) {
+            throw new IllegalStateException("Entity has not been persisted");
+        }
         return id;
     }
 
