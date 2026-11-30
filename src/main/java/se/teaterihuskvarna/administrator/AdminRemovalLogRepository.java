@@ -6,7 +6,7 @@ import java.util.List;
 /// removed or added again. Rows are only added, never changed, becuase
 /// `Administrator.reactivate()` clears who removed whom.
 @Repository
-public interface AdminRemovalLogRepository extends JpaRepository<AdminRemovalLog, Long> {
+interface AdminRemovalLogRepository extends JpaRepository<AdminRemovalLog, Long> {
 
     List<AdminRemovalLog> findByAdministratorIdOrderByOccurredAt(Long administratorId);
     List<AdminRemovalLog> findByActorIdOrderByOccurredAt(Long actorId);
