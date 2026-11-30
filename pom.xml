@@ -316,6 +316,25 @@
           </dependency>
         </dependencies>
       </plugin>
+      <!-- Make generated templates a source root when Maven importers build
+           the project model, not only after jte:generate runs. -->
+      <plugin>
+        <groupId>org.codehaus.mojo</groupId>
+        <artifactId>build-helper-maven-plugin</artifactId>
+        <version>3.6.1</version>
+        <executions>
+          <execution>
+            <id>add-jte-generated-sources</id>
+            <phase>generate-sources</phase>
+            <goals><goal>add-source</goal></goals>
+            <configuration>
+              <sources>
+                <source>${project.build.directory}/generated-sources/jte</source>
+              </sources>
+            </configuration>
+          </execution>
+        </executions>
+      </plugin>
       <!-- Copies the hooks in .githooks into .git/hooks, so any clone that
            builds gets them with no setup step. core.hooksPath would need a git
            command run once per clone, which is the setup step this avoids.

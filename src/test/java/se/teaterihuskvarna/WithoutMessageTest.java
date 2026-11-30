@@ -22,11 +22,17 @@ class WithoutMessageTest {
         String printed = printed(WithoutMessage.of(failure));
 
         assertThat(printed)
-                .startsWith("se.teaterihuskvarna.WithoutMessage: java.lang.IllegalStateException\n")
-                .contains("Caused by: se.teaterihuskvarna.WithoutMessage: java.lang.IllegalArgumentException\n")
-                .contains("Caused by: se.teaterihuskvarna.WithoutMessage: java.lang.ArithmeticException\n")
-                .contains("Suppressed: se.teaterihuskvarna.WithoutMessage: java.lang.UnsupportedOperationException\n")
-                .contains("Caused by: se.teaterihuskvarna.WithoutMessage: java.lang.ArrayStoreException\n")
+                .startsWith(
+                        "se.teaterihuskvarna.WithoutMessage: java.lang.IllegalStateException"
+                                + System.lineSeparator())
+                .contains("Caused by: se.teaterihuskvarna.WithoutMessage: java.lang.IllegalArgumentException"
+                        + System.lineSeparator())
+                .contains("Caused by: se.teaterihuskvarna.WithoutMessage: java.lang.ArithmeticException"
+                        + System.lineSeparator())
+                .contains("Suppressed: se.teaterihuskvarna.WithoutMessage: java.lang.UnsupportedOperationException"
+                        + System.lineSeparator())
+                .contains("Caused by: se.teaterihuskvarna.WithoutMessage: java.lang.ArrayStoreException"
+                        + System.lineSeparator())
                 .doesNotContain(ADDRESS)
                 .doesNotContain("could not mail")
                 .doesNotContain("refused")
