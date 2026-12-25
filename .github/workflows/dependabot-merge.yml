@@ -3,8 +3,7 @@
 # docs/decisions/0020-pull-requests-and-merging.md. What makes a pull request
 # one this merges is at the top of scripts/dependabot-merge.sh.
 #
-# Only the owner's account may update main, so the merge uses a token of the
-# owner's. That token can do what the rulesets forbid everyone else, and
+# The merge uses a token of the owner's. That token can write to main, and
 # anyone with write access can push a branch with a workflow of their own, so
 # the token is not a repository secret, which every workflow on every branch
 # can read. It is a secret of the environment dependabot-merge, and that
