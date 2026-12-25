@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.servlet.View;
+import se.teaterihuskvarna.administrator.AdminRemovalLogService;
 import se.teaterihuskvarna.administrator.AdministratorAlreadyExists;
 import se.teaterihuskvarna.administrator.AdministratorDetails;
 import se.teaterihuskvarna.administrator.AdministratorService;
@@ -54,11 +55,12 @@ public class AdministratorPageController {
     private final Copy copy;
     private final PasskeySection passkeys;
     private final DeviceSection devices;
+    private final AdminRemovalLogService removalLog;
     private final Templates templates;
 
     AdministratorPageController(AdministratorService administrators, MemberService members, OfferService offers,
-            ShiftService shifts, ContentSettings content, Copy copy, PasskeySection passkeys, DeviceSection devices,
-            Templates templates) {
+            ShiftService shifts, ContentSettings content, Copy copy, PasskeySection passkeys,
+            AdminRemovalLogService removalLog, DeviceSection devices, Templates templates) {
         this.administrators = administrators;
         this.members = members;
         this.offers = offers;
@@ -66,6 +68,7 @@ public class AdministratorPageController {
         this.content = content;
         this.copy = copy;
         this.passkeys = passkeys;
+        this.removalLog = removalLog;
         this.devices = devices;
         this.templates = templates;
     }
@@ -186,12 +189,11 @@ public class AdministratorPageController {
     public View endOtherDevices(@AuthenticationPrincipal SignedIn signedIn, HttpSession session) {
         return devices.endOthers(signedIn, session, Redirect.to(PAGE));
     }
-
     private View page(SignedIn signedIn, HttpSession session, NewAdministrator form, FieldErrors errors,
             boolean offerPasskey, CsrfField csrf, Feedback feedback) {
         return HtmlPage.of(templates.adminOverview(content.studioLink(), copy, csrf, signedIn, members.feeCount(),
-                shifts.needingVolunteers(), offers.upcoming(), administrators.list(), form, errors, feedback,
-                passkeys.list(signedIn), PasskeyUrls.of(signedIn.kind()), offerPasskey,
+                shifts.needingVolunteers(), offers.upcoming(), administrators.list(), removalLog.entries(), form,
+                errors, feedback, passkeys.list(signedIn), PasskeyUrls.of(signedIn.kind()), offerPasskey,
                 devices.list(signedIn, session), DeviceUrls.of(signedIn.kind())));
     }
 }

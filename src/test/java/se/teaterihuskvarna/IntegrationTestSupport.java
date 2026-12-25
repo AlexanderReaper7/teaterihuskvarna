@@ -120,6 +120,7 @@ public abstract class IntegrationTestSupport {
             "user_entities",
             "one_time_token",
             "link_request",
+            "administrator_removal_log",
             "membership_application",
             "mailing",
             "volunteer_booking",
