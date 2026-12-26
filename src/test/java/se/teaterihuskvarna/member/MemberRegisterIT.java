@@ -232,6 +232,59 @@ class MemberRegisterIT extends MemberRegisterSupport {
                 .containsEntry("household_id", household);
     }
 
+    /// The old address's mail may be read by somebody else, which can be why it
+    /// changes, so a login made through it must not go on working.
+    @Test
+    void aNewAddressEndsTheMembersLogins() throws Exception {
+        long account = insertAccount("Erik Lindqvist", ERIK);
+        long erik = memberOf(account);
+        MvcResult login = logInByLink(LoginKind.MEMBER, ERIK);
+        assertThat(sessionsOf(account)).isEqualTo(1);
+
+        mockMvc.perform(put("/api/admin/members/" + erik)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fullName\": \"Erik Lindqvist\", \"email\": \"erik.ny@example.test\"}")
+                        .with(asAdministrator())
+                        .with(csrf()))
+                .andExpect(status().isOk());
+
+        assertThat(sessionsOf(account)).isZero();
+        assertRedirect(mockMvc.perform(get("/medlem").with(sessionOf(login))).andReturn(), "/logga-in");
+        MvcResult again = logInByLink(LoginKind.MEMBER, "erik.ny@example.test");
+        mockMvc.perform(get("/medlem").with(sessionOf(again))).andExpect(status().isOk());
+    }
+
+    /// A login that read the account just before the address changed writes its
+    /// session just after, where the change did not find it to delete.
+    @Test
+    void aLoginWithTheOldAddressIsRefusedWhereverItsSessionCameFrom() throws Exception {
+        long account = insertAccount("Erik Lindqvist", ERIK);
+        jdbc.sql("UPDATE account SET email = 'erik.ny@example.test' WHERE id = ?").param(account).update();
+
+        mockMvc.perform(get("/api/member").with(asMember(account, ERIK))).andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/member").with(asMember(account, "erik.ny@example.test")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void savingAMemberWithTheSameAddressKeepsTheirLogin() throws Exception {
+        long account = insertAccount("Erik Lindqvist", ERIK);
+        long erik = memberOf(account);
+        MvcResult login = logInByLink(LoginKind.MEMBER, ERIK);
+
+        assertRedirect(mockMvc.perform(post("/admin/medlemmar/" + erik)
+                        .param("fullName", "Erik L")
+                        .param("email", "Erik@Example.test")
+                        .with(asAdministrator())
+                        .with(csrf()))
+                .andReturn(), "/admin/medlemmar/" + erik);
+
+        assertThat(sessionsOf(account)).isEqualTo(1);
+        mockMvc.perform(get("/medlem").with(sessionOf(login)))
+                .andExpect(status().isOk())
+                .andExpect(content().string(containsString("Erik L")));
+    }
+
     /// The member, account and sessions go; the fee rows stay with no member, so
     /// the year's income can still be counted.
     @Test

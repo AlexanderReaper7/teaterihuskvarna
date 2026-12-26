@@ -12,14 +12,15 @@ import org.springframework.security.core.context.SecurityContextHolderStrategy;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 /// Asks the directory, on every request, whether the logged-in person can still
-/// log in, and treats the request as logged out if not. The session is deleted
-/// and the chain's access rules then answer as for anyone else: a redirect to
-/// the login page, or 401 under `/api/`.
+/// log in, by the address they logged in with, and treats the request as logged
+/// out if not. The session is deleted and the chain's access rules then answer
+/// as for anyone else: a redirect to the login page, or 401 under `/api/`.
 ///
 /// Removing an administrator already deletes their sessions ([Sessions#end]),
 /// but a login that looked the administrator up just before the removal
 /// committed writes its session just after, and that session would work until
-/// it expired. So would a request already under way. This check closes both.
+/// it expired. So would a request already under way. This check closes both,
+/// and does the same for a member whose address an administrator has changed.
 /// It costs one indexed lookup per request; the measurement is in
 /// `docs/decisions/0015-login-links-on-spring-security.md`.
 ///
@@ -42,7 +43,7 @@ final class ActiveLoginFilter extends OncePerRequestFilter {
         if (authentication != null
                 && authentication.getPrincipal() instanceof SignedIn signedIn
                 && signedIn.kind() == directory.kind()
-                && directory.findById(signedIn.id()).isEmpty()) {
+                && !canStillLogIn(signedIn)) {
             contexts.clearContext();
             HttpSession session = request.getSession(false);
             if (session != null) {
@@ -50,5 +51,12 @@ final class ActiveLoginFilter extends OncePerRequestFilter {
             }
         }
         chain.doFilter(request, response);
+    }
+
+    private boolean canStillLogIn(SignedIn signedIn) {
+        Email loggedInWith = new Email(signedIn.email());
+        return directory.findById(signedIn.id())
+                .filter(now -> new Email(now.email()).equals(loggedInWith))
+                .isPresent();
     }
 }
