@@ -28,6 +28,7 @@ import se.teaterihuskvarna.member.MemberHasAccount;
 import se.teaterihuskvarna.member.MemberId;
 import se.teaterihuskvarna.member.MemberService;
 import se.teaterihuskvarna.member.NoSuchMember;
+import se.teaterihuskvarna.member.TooManyInvitations;
 import se.teaterihuskvarna.offer.OfferService;
 import se.teaterihuskvarna.volunteer.ShiftService;
 
@@ -129,6 +130,8 @@ public class MemberPageController {
             return Redirect.to(PAGE).error(copy.text("invitation.error.hasAccount"));
         } catch (EmailTaken e) {
             return Redirect.to(PAGE).error(copy.text("invitation.error.emailTaken"));
+        } catch (TooManyInvitations e) {
+            return Redirect.to(PAGE).error(copy.text("invitation.error.tooMany", InvitationService.HOUSEHOLD_LIMIT));
         }
         return Redirect.to(PAGE).notice(copy.text("invitation.sent", email.strip()));
     }

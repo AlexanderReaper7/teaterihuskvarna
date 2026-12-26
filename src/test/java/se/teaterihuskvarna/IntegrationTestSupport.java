@@ -129,6 +129,7 @@ public abstract class IntegrationTestSupport {
             "member_document",
             "fee",
             "invitation",
+            "household_invitation_sent",
             "account",
             "member",
             "household",

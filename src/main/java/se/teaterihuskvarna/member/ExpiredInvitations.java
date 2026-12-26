@@ -8,17 +8,20 @@ import org.springframework.transaction.annotation.Transactional;
 
 /// Deletes invitations nobody accepted in time. An expired link already fails
 /// in [InvitationService#accept]; this job removes the address it was sent to,
-/// and lets the member page offer a new invitation.
+/// and lets the member page offer a new invitation. The rows
+/// [HouseholdInvitationLimit] no longer counts go with them.
 ///
 /// Hourly, so a row outlives its expiry by an hour at most.
 @Component
 class ExpiredInvitations {
 
     private final InvitationRepository invitations;
+    private final HouseholdInvitationLimit limit;
     private final Clock clock;
 
-    ExpiredInvitations(InvitationRepository invitations, Clock clock) {
+    ExpiredInvitations(InvitationRepository invitations, HouseholdInvitationLimit limit, Clock clock) {
         this.invitations = invitations;
+        this.limit = limit;
         this.clock = clock;
     }
 
@@ -26,5 +29,6 @@ class ExpiredInvitations {
     @Transactional
     public void delete() {
         invitations.deleteExpired(clock.instant());
+        limit.deleteOld();
     }
 }
