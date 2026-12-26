@@ -65,7 +65,7 @@ The sitemap includes published public pages and articles. It excludes future new
 
 Only Alexander Öberg merges into `main`. Everyone else works on a branch made from an issue and opens a pull request, step by step in [the guide](docs/branches-and-pull-requests.md). The rules and their reasons are in [decisions/0020](docs/decisions/0020-pull-requests-and-merging.md).
 
-GitHub enforces this with rulesets on `main`, listed in [0003](docs/decisions/0003-no-branch-protection-yet.md). They cover only `main`, so the rule against force-pushing your own branch is on you.
+GitHub does not enforce this: `main` has no branch protection ([0003](docs/decisions/0003-no-branch-protection-yet.md)). A push to `main` goes through, so check which branch you are on.
 
 ### Git hooks
 

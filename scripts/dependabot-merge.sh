@@ -21,14 +21,13 @@
 #   committed by GitHub (web-flow) and signed by GitHub. Anyone with write
 #   access can push to a Dependabot branch, and a commit can name any author,
 #   but only GitHub makes a commit with that committer and a valid signature.
-# - It has no conflict and is up to date with the base branch, which the
-#   ruleset on main requires of everyone else too.
-# - Every check the ruleset requires has passed on its newest commit, and no
+# - It has no conflict and is up to date with the base branch.
+# - Every check named in REQUIRED has passed on its newest commit, and no
 #   other check on that commit has failed or is still running.
 #
-# The owner's token can bypass the rulesets, so this script is what stands in
-# for them. It reads the required checks from the ruleset and merges nothing
-# if it finds none.
+# Main has no ruleset, so nothing but this script holds these merges to the
+# checks. A job renamed in a workflow has to be renamed in REQUIRED too: until
+# then the script waits for the old name and merges nothing.
 #
 # One merge leaves every other pull request behind main. Asking Dependabot to
 # rebase them all would build each of them again after every merge, so one is
@@ -64,12 +63,7 @@ as_owner() {
 }
 
 BASE=$(gh api "repos/$REPO" --jq .default_branch)
-REQUIRED=$(gh api "repos/$REPO/rules/branches/$BASE" \
-    --jq '[.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context] | unique')
-if [ "$(echo "$REQUIRED" | jq length)" -eq 0 ]; then
-    echo "::error::The rulesets on $BASE name no required check, so nothing is merged." >&2
-    exit 1
-fi
+REQUIRED='["check", "closes-an-issue", "image", "test"]'
 
 # The $ names are GraphQL variables, not shell ones.
 # shellcheck disable=SC2016

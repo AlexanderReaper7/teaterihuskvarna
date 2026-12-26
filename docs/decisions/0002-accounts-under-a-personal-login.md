@@ -28,4 +28,4 @@ The same reasoning covers Sanity: `npm create sanity@latest` wants a login and b
 
 ## Open
 
-Klas creates the association's organisation ([first meeting](../meetings/2026-09-24-meeting-1.md#who-does-what)), and the repository moves there once it exists. On 2026-11-10 the repository is still owned by the user account `AlexanderReaper7`, and five other accounts have write access. Risk number one in the plan's own risk table is a system nobody owns after week 12, and an account on one student's login is that risk in miniature.
+Klas creates the association's organisation ([first meeting](../meetings/2026-09-24-meeting-1.md#who-does-what)), and the repository moves there once it exists. On 2026-12-26 the repository is still owned by the user account `AlexanderReaper7`, and one other account, Klas's, has write access. Risk number one in the plan's own risk table is a system nobody owns after week 12, and an account on one student's login is that risk in miniature.
