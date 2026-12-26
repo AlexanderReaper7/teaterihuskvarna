@@ -251,7 +251,7 @@ nav [aria-current="true"] {
 .site-header img {
   display: block;
   width: auto;
-  height: 6rem;
+  height: 8rem;
 }
 
 .site-footer p {
@@ -1079,9 +1079,9 @@ td .buttons button {
   }
 
   .site-header img {
-    width: 62px;
-    height: 59px;
-    object-fit: contain;
+    width: auto;
+    height: 5rem;
+
   }
 
   .menu-button {
