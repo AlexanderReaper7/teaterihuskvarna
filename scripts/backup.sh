@@ -20,6 +20,10 @@
 # container, pg_dump connects over the local socket, which the image trusts.
 set -eu
 
+# A dump holds the whole member register, so only the user who makes it may
+# read it. The same goes for backups/ itself when this creates it.
+umask 077
+
 cd "$(dirname "$0")/.."
 
 # Git Bash on Windows would otherwise rewrite arguments that start with a slash.
