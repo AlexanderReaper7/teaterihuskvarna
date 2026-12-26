@@ -6,10 +6,10 @@
 # Minor and patch updates are grouped per ecosystem, so a week brings a few
 # pull requests rather than one per artifact. A major update comes alone.
 #
-# A group whose name ends in -minor-and-patch is merged without the owner,
+# A group whose name ends in -minor-and-patch is merged by itself,
 # by .github/workflows/dependabot-merge.yml, once its checks pass. The name is
-# what scripts/dependabot-merge.sh goes by, so a group that should wait for
-# the owner, as pmd and temurin do, must not end that way. An update outside
+# what scripts/dependabot-merge.sh goes by, so a group that someone should
+# merge by hand, as pmd and temurin do, must not end that way. An update outside
 # every group, such as a security update, is merged the same way when it is a
 # minor or patch one. The script leaves out pmd and temurin by name there.
 #

@@ -63,7 +63,7 @@ The sitemap includes published public pages and articles. It excludes future new
 
 ### How changes reach main
 
-Only Alexander Öberg merges into `main`. Everyone else works on a branch made from an issue and opens a pull request, step by step in [the guide](docs/branches-and-pull-requests.md). The rules and their reasons are in [decisions/0020](docs/decisions/0020-pull-requests-and-merging.md).
+Every change reaches `main` through a pull request, from a branch made from an issue, step by step in [the guide](docs/branches-and-pull-requests.md). Whoever has write access may merge it once its checks have passed. The rules and their reasons are in [decisions/0020](docs/decisions/0020-pull-requests-and-merging.md).
 
 GitHub does not enforce this: `main` has no branch protection ([0003](docs/decisions/0003-no-branch-protection-yet.md)). A push to `main` goes through, so check which branch you are on.
 
