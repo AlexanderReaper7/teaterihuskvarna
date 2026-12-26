@@ -130,7 +130,7 @@ public class MemberService {
 
     /// @return how many members have and have not paid this year's fee
     public FeeCount feeCount() {
-        List<MemberDetails> all = detailsOf(members.findAll());
+        List<MemberDetails> all = detailsOf(members.findAllByName());
         long paid = all.stream().filter(member -> member.fee().paid()).count();
         return new FeeCount(ledger.currentYear(), paid, all.size() - paid);
     }
@@ -175,7 +175,7 @@ public class MemberService {
         Account account = null;
         if (email != null) {
             refuseTaken(new Email(email), null);
-            account = accounts.save(new Account(member, new Email(email), clock.instant()));
+            account = store(new Account(member, new Email(email), clock.instant()));
         }
         flush();
         return details(member, account);
@@ -220,7 +220,7 @@ public class MemberService {
             Email address = new Email(email);
             refuseTaken(address, account);
             if (account == null) {
-                account = accounts.save(new Account(member, address, clock.instant()));
+                account = store(new Account(member, address, clock.instant()));
                 invitations.deleteByMember(memberId.value());
             } else {
                 account.setEmail(address);
@@ -326,11 +326,22 @@ public class MemberService {
     }
 
     /// The unique index on `LOWER(email)` is the backstop when two requests
-    /// race past this check; [#flush] turns that into the same exception.
+    /// race past this check; [#store] and [#flush] turn that into the same
+    /// exception.
     private void refuseTaken(Email email, @Nullable Account own) {
         Optional<Account> holder = accounts.findByEmailIgnoreCase(email.value());
         if (holder.isPresent() && (own == null || !holder.get().getId().equals(own.getId()))) {
             throw new EmailTaken();
+        }
+    }
+
+    /// The database gives the account its id, so the INSERT runs here and not
+    /// at the flush, and a taken address fails here.
+    private Account store(Account account) {
+        try {
+            return accounts.save(account);
+        } catch (DataIntegrityViolationException e) {
+            throw new EmailTaken(e);
         }
     }
 

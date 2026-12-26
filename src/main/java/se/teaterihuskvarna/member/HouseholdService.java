@@ -10,6 +10,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import org.jspecify.annotations.Nullable;
@@ -46,13 +47,20 @@ public class HouseholdService {
         this.clock = clock;
     }
 
+    /// Four queries, however many households there are.
+    ///
     /// @return every household by name, each with its members
     public List<HouseholdDetails> list() {
-        List<HouseholdDetails> list = new ArrayList<>();
-        for (Household household : households.findAllByName()) {
-            list.add(details(household, members.findByHousehold(household.getId()), accounts, invitations));
+        List<Member> housed = members.findAllInHouseholds();
+        Map<Long, List<Member>> inEach = new HashMap<>();
+        for (Member member : housed) {
+            Household household = Objects.requireNonNull(member.getHousehold());
+            inEach.computeIfAbsent(household.getId(), id -> new ArrayList<>()).add(member);
         }
-        return list;
+        Logins logins = Logins.of(housed, accounts, invitations);
+        return households.findAllByName().stream()
+                .map(household -> details(household, inEach.getOrDefault(household.getId(), List.of()), logins))
+                .toList();
     }
 
     /// @param form the new household's name
@@ -263,22 +271,38 @@ public class HouseholdService {
 
     static HouseholdDetails details(Household household, List<Member> inIt, AccountRepository accounts,
             InvitationRepository invitations) {
-        List<Long> ids = inIt.stream().map(member -> member.getId()).toList();
-        Set<MemberId> withAccount = new HashSet<>();
-        Map<MemberId, Instant> invited = new HashMap<>();
-        if (!ids.isEmpty()) {
-            for (Account account : accounts.findByMembers(ids)) {
-                withAccount.add(account.getMember().id());
-            }
-            for (Invitation invitation : invitations.findByMemberIdIn(ids)) {
-                invited.put(invitation.getMemberId(), invitation.getExpiresAt());
-            }
-        }
+        return details(household, inIt, Logins.of(inIt, accounts, invitations));
+    }
+
+    private static HouseholdDetails details(Household household, List<Member> inIt, Logins logins) {
         List<HouseholdMember> list = new ArrayList<>();
         for (Member member : inIt) {
-            list.add(new HouseholdMember(member.id(), member.getFullName(), withAccount.contains(member.id()),
-                    invited.get(member.id())));
+            list.add(new HouseholdMember(member.id(), member.getFullName(),
+                    logins.withAccount().contains(member.id()), logins.invited().get(member.id())));
         }
         return new HouseholdDetails(household.getId(), household.getName(), household.getOwnerMemberId(), list);
+    }
+
+    /// Who of some members can log in, and who has been invited to, read once
+    /// for all of them.
+    ///
+    /// @param withAccount the members with an account
+    /// @param invited     when each open invitation's link stops working, by member
+    private record Logins(Set<MemberId> withAccount, Map<MemberId, Instant> invited) {
+
+        static Logins of(List<Member> members, AccountRepository accounts, InvitationRepository invitations) {
+            Set<MemberId> withAccount = new HashSet<>();
+            Map<MemberId, Instant> invited = new HashMap<>();
+            List<Long> ids = members.stream().map(member -> member.getId()).toList();
+            if (!ids.isEmpty()) {
+                for (Account account : accounts.findByMembers(ids)) {
+                    withAccount.add(account.getMember().id());
+                }
+                for (Invitation invitation : invitations.findByMemberIdIn(ids)) {
+                    invited.put(invitation.getMemberId(), invitation.getExpiresAt());
+                }
+            }
+            return new Logins(withAccount, invited);
+        }
     }
 }
