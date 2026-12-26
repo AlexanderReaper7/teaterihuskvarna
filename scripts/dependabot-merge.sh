@@ -1,6 +1,6 @@
 #!/bin/sh
-# Merges Dependabot's grouped minor and patch pull requests, one per run, and
-# asks Dependabot to rebase the next one. Run by
+# Merges Dependabot's minor and patch pull requests, one per run, and asks
+# Dependabot to rebase the next one. Run by
 # .github/workflows/dependabot-merge.yml on main. The user's decision and the
 # agent's reasons are in docs/decisions/0020-pull-requests-and-merging.md.
 #
@@ -13,10 +13,14 @@
 #
 # A pull request is merged only when all of this holds:
 #
-# - Dependabot opened it, from a branch of this repository whose name ends in
-#   a group called <something>-minor-and-patch. A major update comes alone,
-#   and the pmd and temurin groups have other names, so those stay open for
-#   the owner.
+# - Dependabot opened it, from a branch of this repository.
+# - It is a group called <something>-minor-and-patch, or belongs to no group
+#   and every update in it is a minor or a patch one, as the metadata in
+#   Dependabot's commit says. That metadata has an update-type for a dependency
+#   a manifest names. For one only a lockfile names, as most security updates
+#   are, it has none, and the two versions the same commit message gives are
+#   compared instead. A major update, an update that removes a dependency, and
+#   the pmd and temurin updates stay open for the owner.
 # - Every commit on it is Dependabot's own: authored by dependabot[bot],
 #   committed by GitHub (web-flow) and signed by GitHub. Anyone with write
 #   access can push to a Dependabot branch, and a commit can name any author,
@@ -44,6 +48,9 @@ REPO=${GITHUB_REPOSITORY:-$(gh repo view --json nameWithOwner --jq .nameWithOwne
 OWNER=${REPO%/*}
 NAME=${REPO#*/}
 GROUP='^dependabot/.+-minor-and-patch-[0-9a-f]+$'
+# The dependencies of the pmd and temurin groups. A security update comes
+# outside its group, so the name has to be checked as well.
+OWNER_ONLY='^net\.sourceforge\.pmd:|(^|/)eclipse-temurin$'
 # A request Dependabot has not acted on is asked again after this long.
 REBASE_PATIENCE_SECONDS=$((6 * 60 * 60))
 
@@ -81,16 +88,50 @@ PULLS=$(gh api graphql -F owner="$OWNER" -F name="$NAME" -F base="$BASE" -f quer
     }' --jq '[.data.repository.pullRequests.nodes[]
         | select(.author.__typename == "Bot" and .author.login == "dependabot")]')
 
+# Prints why a pull request outside a -minor-and-patch group is the owner's to
+# merge, or nothing when every update in it is a minor or a patch one. Reads
+# the message of the newest commit, which judge has found to be Dependabot's
+# own before it asks. Its end lists the updates:
+#
+#   updated-dependencies:
+#   - dependency-name: tar
+#     dependency-version: 7.5.24
+#     dependency-type: indirect
+#   ...
+#
+# "Bumps [tar](...) from 7.5.22 to 7.5.24." or "Updates `tar` from ..." above
+# it has the version before.
+owner_reason() {
+    gh api "repos/$REPO/commits/$1" --jq .commit.message | jq -Rsr --arg owner "$OWNER_ONLY" '
+        def value($key): map(select(startswith("  \($key): "))) | first // ""
+            | ltrimstr("  \($key): ") | gsub("[\"\u0027]"; "");
+        def major: ltrimstr("v") | split(".")[0];
+        . as $message
+        | [scan("(?:Bumps \\[|Updates `)([^\\]`]+)[\\]`](?:\\([^)]*\\))? from ([^ \n]+) to ([^ \n]+)")
+            | {name: .[0], from: .[1], to: (.[2] | rtrimstr("."))}] as $steps
+        | [($message | split("\nupdated-dependencies:\n")[1] // "" | split("\n...")[0] // ""
+            | split("- dependency-name: ")[1:][] | split("\n")
+            | {name: (.[0] | gsub("[\"\u0027]"; "")), version: value("dependency-version"),
+               type: value("update-type"), group: value("dependency-group")})] as $updates
+        | [$updates[]
+            | . as $update
+            | if .group != "" then "\(.name) is in the group \(.group)"
+              elif .name | test($owner) then "\(.name) waits for the owner"
+              elif .type | IN("version-update:semver-minor", "version-update:semver-patch") then empty
+              elif .type != "" then "\(.name) is \(.type | ltrimstr("version-update:"))"
+              elif any($steps[]; .name == $update.name and .to == $update.version
+                  and (.from | major) == (.to | major) and (.to | major | test("^[0-9]+$"))) then empty
+              else "\(.name) is not shown to be a minor or patch update"
+              end]
+        | if ($updates | length) == 0 then "its commit names no updates" else unique | join(", ") end'
+}
+
 # Prints one word for a pull request, then a reason: skip, wait, behind or ready.
 judge() {
     pull=$1
     number=$(echo "$pull" | jq -r .number)
     head=$(echo "$pull" | jq -r .headRefOid)
 
-    if ! echo "$pull" | jq -r .headRefName | grep -Eq "$GROUP"; then
-        echo "skip not a minor-and-patch group"
-        return
-    fi
     if [ "$(echo "$pull" | jq '.isCrossRepository or .isDraft')" = true ]; then
         echo "skip a draft, or from another repository"
         return
@@ -103,6 +144,14 @@ judge() {
     if [ -n "$foreign" ]; then
         echo "skip holds commits that are not Dependabot's: $foreign"
         return
+    fi
+
+    if ! echo "$pull" | jq -r .headRefName | grep -Eq "$GROUP"; then
+        reason=$(owner_reason "$head")
+        if [ -n "$reason" ]; then
+            echo "skip $reason"
+            return
+        fi
     fi
 
     # Before the question of conflicts: a rebase is the answer to both, and

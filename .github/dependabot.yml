@@ -9,7 +9,9 @@
 # A group whose name ends in -minor-and-patch is merged without the owner,
 # by .github/workflows/dependabot-merge.yml, once its checks pass. The name is
 # what scripts/dependabot-merge.sh goes by, so a group that should wait for
-# the owner, as pmd and temurin do, must not end that way.
+# the owner, as pmd and temurin do, must not end that way. An update outside
+# every group, such as a security update, is merged the same way when it is a
+# minor or patch one. The script leaves out pmd and temurin by name there.
 #
 # A new release waits seven days before it is proposed, so that a hijacked
 # release is more likely found before it gets here. trivy-action's hijacked

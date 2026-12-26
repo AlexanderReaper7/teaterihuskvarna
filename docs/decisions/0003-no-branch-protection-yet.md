@@ -23,7 +23,7 @@ The rulesets removed on 2026-12-26:
 
 A third, Review required except owner, required one approval. The user deleted it on 2026-11-10.
 
-[`dependabot-merge.yml`](../../.github/workflows/dependabot-merge.yml) merges Dependabot's grouped minor and patch updates with a token of the owner's, by the user's decision of 2026-11-24 in [0020](0020-pull-requests-and-merging.md). [`dependabot-merge.sh`](../../scripts/dependabot-merge.sh) read its required checks from Main Protection and refused to merge without them, so it now lists the same four itself. Where the token is stored:
+[`dependabot-merge.yml`](../../.github/workflows/dependabot-merge.yml) merges Dependabot's minor and patch updates with a token of the owner's, by the user's decision of 2026-11-24 in [0020](0020-pull-requests-and-merging.md). [`dependabot-merge.sh`](../../scripts/dependabot-merge.sh) read its required checks from Main Protection and refused to merge without them, so it now lists the same four itself. Where the token is stored:
 
 - It is the secret `DEPENDABOT_MERGE_TOKEN` of the environment [dependabot-merge](https://github.com/AlexanderReaper7/teaterihuskvarna/settings/environments), not a repository secret. A repository secret is handed to a workflow on any branch, and a collaborator with the write role can push a branch with a workflow of their own.
 - The environment has one deployment branch rule, `main`. GitHub refuses a job that names the environment from any other branch before the job starts, so the secret never reaches it. Only an admin can change an environment, and the owner is the only admin.
