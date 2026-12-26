@@ -14,6 +14,7 @@ On the production host, `.env` starts as a copy of [`.env.production.example`](.
 
 ```sh
 cp .env.production.example .env
+chmod 600 .env
 docker compose config --quiet
 ```
 
@@ -33,7 +34,7 @@ Both scripts work against the running stack, from the repository root, in a POSI
 sh scripts/backup.sh
 ```
 
-[`scripts/backup.sh`](../scripts/backup.sh) runs `pg_dump` inside the `db` container, so its version always matches the server's, and writes `backups/teaterihuskvarna-2026-10-20T1430.dump`, named by date and time, in PostgreSQL's custom format. It prints `backup.sh: wrote <file>`. A dump that fails halfway leaves no file behind. Git and the image build both ignore `backups/`, since a dump from production holds real personal data.
+[`scripts/backup.sh`](../scripts/backup.sh) runs `pg_dump` inside the `db` container, so its version always matches the server's, and writes `backups/teaterihuskvarna-2026-10-20T1430.dump`, named by date and time, in PostgreSQL's custom format. It prints `backup.sh: wrote <file>`. A dump that fails halfway leaves no file behind. Git and the image build both ignore `backups/`, since a dump from production holds real personal data, and only the user who ran the script can read the file.
 
 The dump holds no sessions. `spring_session.session_id` is the session cookie's value in plain text, so a dump with those rows logs its reader in as everyone who was logged in when it was made. The script leaves out the rows of `spring_session` and `spring_session_attributes` and keeps the two tables' definitions.
 
@@ -67,6 +68,8 @@ docker compose start app
 ```
 
 `--clean --if-exists` drops each object in the dump before it is created again, so the command also works on a database with some tables left. If the whole volume is gone, `docker compose up -d db` creates an empty database, and the same command without `--clean --if-exists` fills it. Flyway sees its own history in the restored data and applies nothing twice.
+
+Then repeat every member deletion and every administrator removal made after the dump. The restore brings those people back: a deleted member is in the register again, and a removed administrator can log in again. Nothing outside the database lists them, so ask whoever made the changes.
 
 Everyone logs in again after a restore. The dump holds no sessions, so both session tables come back empty and the cookie in a member's or an administrator's browser matches nothing. Their passkeys and addresses are restored, so they log in the usual way.
 
