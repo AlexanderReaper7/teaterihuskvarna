@@ -33,6 +33,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
 import se.teaterihuskvarna.IntegrationTestSupport;
+import se.teaterihuskvarna.web.StaticFiles;
 
 /// Proves the login rules in `docs/projektplan.md`, "Member login must not reveal
 /// membership", through HTTP against the real filter chains, with sessions in
@@ -322,7 +323,7 @@ class LoginIT extends IntegrationTestSupport {
                 .andExpect(status().isOk())
                 .andExpect(content().string(containsString(token)))
                 .andExpect(content().string(containsString("data-auto-submit")))
-                .andExpect(content().string(containsString("src=\"/js/login-link.js\"")))
+                .andExpect(content().string(containsString("src=\"" + StaticFiles.url("/js/login-link.js") + "\"")))
                 .andReturn();
 
         assertRedirect(mockMvc.perform(get("/medlem").with(sessionOf(page))).andReturn(), "/logga-in");

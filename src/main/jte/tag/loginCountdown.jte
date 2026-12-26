@@ -1,6 +1,7 @@
 @import se.teaterihuskvarna.web.Copy
 @import se.teaterihuskvarna.web.DeviceUrls
 @import se.teaterihuskvarna.web.LoginCountdown
+@import se.teaterihuskvarna.web.StaticFiles
 @param Copy copy
 <%-- Asked for here and not passed in, so a page cannot leave it out: se.teaterihuskvarna.web.LoginCountdown.
      Null where nobody is logged in, and then there is nothing to count down. --%>
@@ -21,5 +22,5 @@
         <a href="${urls.login()}">@template.icon.logIn() ${copy.text("session.login")}</a>
     </div>
 </div>
-<script src="/js/session.js" defer></script>
+<script src="${StaticFiles.url("/js/session.js")}" defer></script>
 @endif

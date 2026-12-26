@@ -29,7 +29,8 @@ import org.springframework.web.bind.annotation.RequestMethod;
 /// that clicks that very link would notice. This reads every template.
 ///
 /// A path that starts with an expression, as `${urls.status()}` does, is not
-/// read: its text is not in the template.
+/// read: its text is not in the template. A path given to [StaticFiles#url]
+/// is, and has to be a file.
 class TemplateLinksTest {
 
     /// What answers these is neither a page controller nor a file in the
@@ -39,7 +40,8 @@ class TemplateLinksTest {
             "POST /dev/login", "GET /css/visual-editing.css", "GET /js/visual-editing.js");
 
     private static final Pattern TAG = Pattern.compile("<(form|a|link|script|img)\\b[^>]*>");
-    private static final Pattern PATH = Pattern.compile("\\b(?:href|action|src)=\"(/[^\"]*)\"");
+    private static final Pattern PATH = Pattern.compile(
+            "\\b(?:href|action|src)=\"(?:\\$\\{StaticFiles\\.url\\(\")?(/[^\"]*)\"");
 
     @Test
     void everyPathInATemplateLeadsSomewhere() throws IOException {

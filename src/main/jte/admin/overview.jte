@@ -13,6 +13,7 @@
 @import se.teaterihuskvarna.web.DeviceUrls
 @import se.teaterihuskvarna.web.FieldErrors
 @import se.teaterihuskvarna.web.Feedback
+@import se.teaterihuskvarna.web.StaticFiles
 @param String studioUrl
 @param Copy copy
 @param CsrfField csrf
@@ -115,5 +116,5 @@
 
     @template.tag.passkeys(copy = copy, csrf = csrf, passkeys = passkeys, urls = passkeyUrls)
     @template.tag.devices(copy = copy, csrf = csrf, devices = devices, urls = deviceUrls)
-    <script src="/js/passkey.js" defer></script>
+    <script src="${StaticFiles.url("/js/passkey.js")}" defer></script>
 `)

@@ -2,6 +2,7 @@
 @import gg.jte.Content
 @import se.teaterihuskvarna.web.Copy
 @import se.teaterihuskvarna.web.Navigation
+@import se.teaterihuskvarna.web.StaticFiles
 @param Copy copy
 @param String title
 @param Content content
@@ -30,17 +31,17 @@
     @if(preview || metadata == null)
         <meta name="robots" content="noindex, nofollow">
     @endif
-    <link rel="icon" href="/img/favicon.png" type="image/png">
-    <link rel="stylesheet" href="/css/site.css">
+    <link rel="icon" href="${StaticFiles.url("/img/favicon.png")}" type="image/png">
+    <link rel="stylesheet" href="${StaticFiles.url("/css/site.css")}">
     <%-- Not deferred, so it runs before the body is parsed and the first paint has the menu collapsed
          on a narrow screen: /js/menu.js. A file and not an inline script, which no template has. --%>
-    <script src="/js/menu.js"></script>
-    <script src="/js/forms.js" defer></script>
-    <script src="/js/tables.js" defer></script>
+    <script src="${StaticFiles.url("/js/menu.js")}"></script>
+    <script src="${StaticFiles.url("/js/forms.js")}" defer></script>
+    <script src="${StaticFiles.url("/js/tables.js")}" defer></script>
     @if(preview)
         <%-- Connects the page to the Studio's Presentation tool, built into the image from visual-editing/. --%>
-        <link rel="stylesheet" href="/css/visual-editing.css">
-        <script type="module" src="/js/visual-editing.js"></script>
+        <link rel="stylesheet" href="${StaticFiles.url("/css/visual-editing.css")}">
+        <script type="module" src="${StaticFiles.url("/js/visual-editing.js")}"></script>
     @endif
 </head>
 <body>
@@ -51,7 +52,7 @@
     </div>
 @endif
 <header class="site-header">
-    <a href="/" class="site-logo"><img src="/img/logo-negative.png" width="1534" height="1444" alt="${copy.text("site.logo.alt")}"></a>
+    <a href="/" class="site-logo"><img src="${StaticFiles.url("/img/logo-negative.png")}" width="1534" height="1444" alt="${copy.text("site.logo.alt")}"></a>
     <button type="button" class="menu-button" aria-controls="huvudmeny" aria-expanded="false"
             aria-label="${copy.text("nav.menu")}" hidden>
         <svg class="menu-icon-open" aria-hidden="true" focusable="false" width="24" height="24" viewBox="0 0 24 24"

@@ -68,6 +68,11 @@ spring:
     # login ends a fixed time after it starts".
 
 server:
+  # Text only: pages, stylesheets, scripts and JSON over 2 KB, Boot's defaults.
+  # Pictures, fonts and PDFs are compressed already. A page's CSRF token is
+  # masked anew in each answer, so its size says nothing about it.
+  compression:
+    enabled: true
   # Traefik sets X-Forwarded-For and X-Forwarded-Proto, and replaces any a
   # client sent. The rate limit counts per client IP address, so the application
   # has to read the forwarded address, or every request would count against

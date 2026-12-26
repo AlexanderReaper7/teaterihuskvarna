@@ -2,6 +2,7 @@
 @import se.teaterihuskvarna.web.CsrfField
 @import se.teaterihuskvarna.web.LoginPage
 @import se.teaterihuskvarna.web.Feedback
+@import se.teaterihuskvarna.web.StaticFiles
 @param Copy copy
 @param CsrfField csrf
 @param Feedback feedback
@@ -36,5 +37,5 @@
             ${copy.text("login.passkey.submit")}
         </button>
     </section>
-    <script src="/js/passkey.js" defer></script>
+    <script src="${StaticFiles.url("/js/passkey.js")}" defer></script>
 `)
