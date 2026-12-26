@@ -1,5 +1,5 @@
-# Merges Dependabot's grouped minor and patch pull requests without the owner,
-# which the user decided on 2026-11-24:
+# Merges Dependabot's minor and patch pull requests without the owner, which
+# the user decided on 2026-11-24:
 # docs/decisions/0020-pull-requests-and-merging.md. What makes a pull request
 # one this merges is at the top of scripts/dependabot-merge.sh.
 #
