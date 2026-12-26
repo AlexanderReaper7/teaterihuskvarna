@@ -1,6 +1,7 @@
 @import gg.jte.Content
 @import se.teaterihuskvarna.web.Copy
 @import se.teaterihuskvarna.web.Walkthrough
+@import se.teaterihuskvarna.web.StaticFiles
 @param Copy copy
 @param String root
 @param Content steps
@@ -29,4 +30,4 @@
     ${steps}
 </template>
 @endif
-<script src="/js/tour.js" data-root="${root}" defer></script>
+<script src="${StaticFiles.url("/js/tour.js")}" data-root="${root}" defer></script>

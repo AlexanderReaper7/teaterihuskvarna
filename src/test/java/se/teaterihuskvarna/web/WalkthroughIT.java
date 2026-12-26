@@ -37,7 +37,7 @@ class WalkthroughIT extends IntegrationTestSupport {
 
         assertThat(page)
                 .contains("<div data-tour-start=\"/admin\" hidden>",
-                        "<script src=\"/js/tour.js\" data-root=\"/admin\" defer>")
+                        "<script src=\"" + StaticFiles.url("/js/tour.js") + "\" data-root=\"/admin\" defer>")
                 .doesNotContain("id=\"tour\"", "data-tour-step");
     }
 
@@ -47,7 +47,8 @@ class WalkthroughIT extends IntegrationTestSupport {
         assertThat(administrators).hasSizeGreaterThan(20).allMatch(step -> !step.contains("\"/medlem"));
 
         String page = html("/medlem/handlingar", RUNNING, member());
-        assertThat(page).contains("<script src=\"/js/tour.js\" data-root=\"/medlem\" defer>");
+        assertThat(page)
+                .contains("<script src=\"" + StaticFiles.url("/js/tour.js") + "\" data-root=\"/medlem\" defer>");
         assertThat(steps(page)).hasSizeGreaterThan(10).allMatch(step -> !step.contains("/admin"));
     }
 

@@ -187,6 +187,10 @@ class SecurityConfiguration {
                 // would also open /images/**, /webjars/**, /favicon.* and
                 // /icons/icon-*, none of which this application serves.
                 .requestMatchers(HttpMethod.GET, "/css/**", "/fonts/**", "/img/**", "/js/**").permitAll()
+                // The same files by the address that names the build:
+                // se.teaterihuskvarna.web.StaticFiles.
+                .requestMatchers(HttpMethod.GET,
+                        "/build/*/css/**", "/build/*/fonts/**", "/build/*/img/**", "/build/*/js/**").permitAll()
                 .requestMatchers("/medlem", "/medlem/**", "/api/member", "/api/member/**").hasRole("MEMBER")
                 .anyRequest().access(UnknownPaths.denied()));
         login(http, LoginKind.MEMBER, settings.memberSession());

@@ -1,6 +1,6 @@
 # Static files
 
-Spring Boot serves this directory from the root path. `SecurityConfiguration` opens only `/css/**`, `/fonts/**`, `/img/**` and `/js/**`, so this README stays unreachable.
+Spring Boot serves this directory from the root path. `SecurityConfiguration` opens only `/css/**`, `/fonts/**`, `/img/**` and `/js/**`, so this README stays unreachable. Pages link to the files through [`StaticFiles`](../../java/se/teaterihuskvarna/web/StaticFiles.java), which puts the build's commit in the address, `/build/1a2b3c4/css/site.css`, so that a browser can keep them for a year. Files refer to each other by relative paths, as [`css/site.css`](css/site.css) does with `../fonts/`, so that the commit follows along.
 
 The scripts in [`js/`](js/) and [`css/site.css`](css/site.css) are written for this site. The fonts and images are copied unchanged from the survey of the old site in [design/old-site](../../../../design/old-site/README.md), which records where each file first came from. The Docker image adds three files built from [`visual-editing/`](../../../../visual-editing/), which git ignores.
 

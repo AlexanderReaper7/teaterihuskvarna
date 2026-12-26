@@ -13,6 +13,7 @@
 @import se.teaterihuskvarna.web.CsrfField
 @import se.teaterihuskvarna.web.DeviceUrls
 @import se.teaterihuskvarna.web.Feedback
+@import se.teaterihuskvarna.web.StaticFiles
 @param Copy copy
 @param CsrfField csrf
 @param MemberDetails member
@@ -138,5 +139,5 @@
     @template.tag.passkeys(copy = copy, csrf = csrf, passkeys = passkeys, urls = passkeyUrls)
     @template.tag.devices(copy = copy, csrf = csrf, devices = devices, urls = deviceUrls)
     @template.tag.logout(copy = copy, csrf = csrf, action = "/logga-ut")
-    <script src="/js/passkey.js" defer></script>
+    <script src="${StaticFiles.url("/js/passkey.js")}" defer></script>
 `)

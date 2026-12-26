@@ -2,6 +2,7 @@
 @import se.teaterihuskvarna.web.CsrfField
 @import se.teaterihuskvarna.web.Feedback
 @import se.teaterihuskvarna.web.LoginPage
+@import se.teaterihuskvarna.web.StaticFiles
 @param Copy copy
 @param CsrfField csrf
 @param LoginPage page
@@ -24,5 +25,5 @@
         @endif
         <button type="submit">${copy.text("login.link.submit")}</button>
     </form>
-    <script src="/js/login-link.js" defer></script>
+    <script src="${StaticFiles.url("/js/login-link.js")}" defer></script>
 `)

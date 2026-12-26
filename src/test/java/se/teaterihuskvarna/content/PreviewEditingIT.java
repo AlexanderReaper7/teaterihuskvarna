@@ -28,6 +28,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import se.teaterihuskvarna.IntegrationTestSupport;
+import se.teaterihuskvarna.web.StaticFiles;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.ObjectNode;
@@ -70,8 +71,11 @@ class PreviewEditingIT extends IntegrationTestSupport {
         Set<String> documents = new HashSet<>();
         for (String path : PAGES) {
             String page = html(path, pass);
-            assertThat(page).as(path).contains("<script type=\"module\" src=\"/js/visual-editing.js\"></script>",
-                    "<link rel=\"stylesheet\" href=\"/css/visual-editing.css\">");
+            assertThat(page).as(path).contains(
+                    "<script type=\"module\" src=\"%s\"></script>"
+                            .formatted(StaticFiles.url("/js/visual-editing.js")),
+                    "<link rel=\"stylesheet\" href=\"%s\">"
+                            .formatted(StaticFiles.url("/css/visual-editing.css")));
             List<Attribute> attributes = attributes(page);
             assertThat(attributes).as(path).isNotEmpty();
             for (Attribute attribute : attributes) {
