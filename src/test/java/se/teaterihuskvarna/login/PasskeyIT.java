@@ -6,6 +6,7 @@ import static org.springframework.security.test.web.servlet.request.SecurityMock
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 
 import com.webauthn4j.data.AuthenticatorAssertionResponse;
 import com.webauthn4j.data.AuthenticatorAttestationResponse;
@@ -54,7 +55,8 @@ import tools.jackson.databind.json.JsonMapper;
 /// - nobody adds a passkey without a login of the right kind;
 /// - a label longer than the database holds is refused with 400;
 /// - both adapters list and remove passkeys, and only one's own;
-/// - removing an administrator removes their passkeys;
+/// - removing an administrator removes their passkeys, and so does changing a
+///   member's address;
 /// - the page offers a passkey once after a link login, and never after a
 ///   passkey login.
 class PasskeyIT extends IntegrationTestSupport {
@@ -240,6 +242,30 @@ class PasskeyIT extends IntegrationTestSupport {
         assertThat(rowsIn("user_entities")).isZero();
         assertThat(logIn(LoginKind.ADMINISTRATOR, laptop, loginOptions(LoginKind.ADMINISTRATOR))
                 .getResponse().getStatus()).isEqualTo(401);
+    }
+
+    @Test
+    void changingAMembersAddressRemovesTheirPasskeys() throws Exception {
+        long account = insertAccount("Karin Karlsson", KARIN);
+        ClientPlatform phone = authenticator();
+        register(LoginKind.MEMBER, phone, sessionOf(logInByLink(LoginKind.MEMBER, KARIN)));
+        assertThat(rowsIn("user_credentials")).isEqualTo(1);
+        long member = jdbc.sql("SELECT member_id FROM account WHERE id = ?").param(account)
+                .query(Long.class).single();
+        RequestPostProcessor first = sessionOf(logInByLink(LoginKind.ADMINISTRATOR, firstAdministratorEmail));
+
+        int changed = mockMvc.perform(put("/api/admin/members/" + member)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"fullName\": \"Karin Karlsson\", \"email\": \"karin.ny@example.test\"}")
+                        .with(first)
+                        .with(csrf()))
+                .andReturn().getResponse().getStatus();
+
+        assertThat(changed).isEqualTo(200);
+        assertThat(rowsIn("user_credentials")).isZero();
+        assertThat(rowsIn("user_entities")).isZero();
+        assertThat(logIn(LoginKind.MEMBER, phone, loginOptions(LoginKind.MEMBER)).getResponse().getStatus())
+                .isEqualTo(401);
     }
 
     @Test

@@ -12,6 +12,8 @@ Amended on 2026-11-11, the choice the user's and the design an agent's. Confirmi
 
 Amended by an agent on 2026-11-11. The page a link opens says "Du loggas in" and shows its button only when it is still there after 5 seconds, or at once without JavaScript (#214).
 
+Amended by an agent on 2026-12-26. An administrator's change of a member's email address ends the member's logins, which the user approved that day.
+
 Amended by an agent on 2026-11-10. Deleting a member removes an account, so the member chain runs the active-login check too.
 
 Amended by the user on 2026-11-10. Each client IP address has its own allowance of link requests per address, under "What each limit counts".
@@ -129,6 +131,8 @@ The cost was measured the same day on the e2e stack, 5 000 sequential keep-alive
 | `/api/admin/administrators` | 1.009, 1.004 | 0.964, 1.060 |
 
 The difference is smaller than the spread between two runs of the same build. By itself, the lookup (`removed_at IS NULL` by primary key) took 0.014 ms in `pgbench`. Spring Session's own load of the session takes 0.023 ms. Members get the same check since 2026-09-28: `MemberService.delete` removes a member's account and ends its sessions, and the member chain runs `ActiveLoginFilter` too. The measurement above covers only the administrator chain.
+
+Since 2026-12-26 a new email address on an account ends its logins the same way. `MemberService.update` deletes the account's sessions and passkeys when the address changes, and `ActiveLoginFilter` also refuses a session whose address is no longer the account's, which covers a login that raced the change. Before that, a login made through the old address went on working and could be extended, 30 days at a time. Saving the form with the same address, or the same one in other capitals, ends nothing. The lookup is the one the filter already did.
 
 ## A login ends a fixed time after it starts
 

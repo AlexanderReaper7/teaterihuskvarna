@@ -187,6 +187,12 @@ public class MemberService {
     /// household fee the member paid for this year while in no household
     /// covers the household they are placed in: [FeeLedger#join].
     ///
+    /// A new address on an account ends its logins on every device and removes
+    /// its passkeys, so whoever could read the old address's mail has to log in
+    /// through the new one. An address that differs only in case or spaces is
+    /// the same address. The chain's `ActiveLoginFilter` refuses a session
+    /// written by a login that raced the change.
+    ///
     /// @param memberId the member to change
     /// @param form     the new values
     /// @return the member as stored
@@ -223,6 +229,10 @@ public class MemberService {
                 account = store(new Account(member, address, clock.instant()));
                 invitations.deleteByMember(memberId.value());
             } else {
+                if (!new Email(account.getEmail()).equals(address)) {
+                    passkeys.removeAll(account.id());
+                    sessions.end(account.id());
+                }
                 account.setEmail(address);
             }
         }
