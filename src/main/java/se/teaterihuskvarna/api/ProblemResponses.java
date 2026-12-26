@@ -38,6 +38,7 @@ import se.teaterihuskvarna.member.NoSuchHousehold;
 import se.teaterihuskvarna.member.HouseholdOwnerRequired;
 import se.teaterihuskvarna.member.HouseholdSuccessorRequired;
 import se.teaterihuskvarna.member.NoSuchMember;
+import se.teaterihuskvarna.member.TooManyInvitations;
 import se.teaterihuskvarna.offer.NoSuchOffer;
 import se.teaterihuskvarna.offer.OfferFull;
 import se.teaterihuskvarna.offer.RegistrationClosed;
@@ -232,6 +233,13 @@ public class ProblemResponses {
     @ExceptionHandler
     public ProblemDetail hasAccount(MemberHasAccount exception) {
         return problem(HttpStatus.CONFLICT, "Member has an account", exception);
+    }
+
+    /// @param exception the service's refusal to send more household invitations today
+    /// @return 429
+    @ExceptionHandler
+    public ProblemDetail tooManyInvitations(TooManyInvitations exception) {
+        return problem(HttpStatus.TOO_MANY_REQUESTS, "Too many invitations", exception);
     }
 
     /// @param exception the service finding no shift with that id

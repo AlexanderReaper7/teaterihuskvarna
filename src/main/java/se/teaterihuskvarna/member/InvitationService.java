@@ -32,11 +32,17 @@ import se.teaterihuskvarna.login.Tokens;
 @Transactional(readOnly = true)
 public class InvitationService {
 
+    /// How many invitations one account can send to its household in 24 hours,
+    /// each resend counted. An agent chose 20 on 2026-12-26 as more than any
+    /// real household needs in a day. Administrators have no limit.
+    public static final int HOUSEHOLD_LIMIT = 20;
+
     static final String PATH = "/inbjudan";
 
     private final InvitationRepository invitations;
     private final MemberRepository members;
     private final AccountRepository accounts;
+    private final HouseholdInvitationLimit limit;
     private final Mailer mailer;
     private final MessageSource messages;
     private final MailSettings mail;
@@ -44,11 +50,12 @@ public class InvitationService {
     private final Clock clock;
 
     InvitationService(InvitationRepository invitations, MemberRepository members, AccountRepository accounts,
-            Mailer mailer, MessageSource messages, MailSettings mail, AssociationSettings association,
-            Clock clock) {
+            HouseholdInvitationLimit limit, Mailer mailer, MessageSource messages, MailSettings mail,
+            AssociationSettings association, Clock clock) {
         this.invitations = invitations;
         this.members = members;
         this.accounts = accounts;
+        this.limit = limit;
         this.mailer = mailer;
         this.messages = messages;
         this.mail = mail;
@@ -70,13 +77,15 @@ public class InvitationService {
         send(members.findById(memberId.value()).orElseThrow(NoSuchMember::new), request);
     }
 
-    /// A member invites someone in their own household.
+    /// A member invites someone in their own household, at most
+    /// [#HOUSEHOLD_LIMIT] times in 24 hours.
     ///
     /// @param accountId the logged-in account's id
     /// @param memberId  the household member to invite
     /// @param request   the address the account will have
     /// @throws jakarta.validation.ConstraintViolationException if the address is not one
     /// @throws NoSuchMember if the member is not in the caller's household, or is the caller
+    /// @throws TooManyInvitations if the account has reached the limit
     /// @throws MemberHasAccount if the member already has an account
     /// @throws EmailTaken if another account has the address
     @Transactional
@@ -88,6 +97,7 @@ public class InvitationService {
         if (household == null || theirs == null || !household.getId().equals(theirs.getId())) {
             throw new NoSuchMember();
         }
+        limit.count(accountId);
         send(invited, request);
     }
 

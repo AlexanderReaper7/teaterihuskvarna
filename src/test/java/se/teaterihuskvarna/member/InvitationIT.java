@@ -11,6 +11,12 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,12 +26,14 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 import org.springframework.test.web.servlet.request.RequestPostProcessor;
+import se.teaterihuskvarna.login.AccountId;
 
 /// Proves the invitation rules (R019): an administrator, or a household member
 /// with an account, invites a member without one; the mailed link works once,
 /// for a limited time, and creates the account without logging anyone in; an
 /// address another account has is refused; a link that would create nothing
-/// says so when it is opened, and looking at a link uses nothing up.
+/// says so when it is opened, and looking at a link uses nothing up. A member
+/// can send a limited number in 24 hours, and an administrator any number.
 ///
 /// Erik has an account, Olle is in his household without one, and Ingrid is in
 /// no household and has no account.
@@ -37,6 +45,9 @@ class InvitationIT extends MemberRegisterSupport {
 
     @Autowired
     private ExpiredInvitations expiredInvitations;
+
+    @Autowired
+    private InvitationService invitations;
 
     private long erikAccount;
     private long olle;
@@ -291,6 +302,98 @@ class InvitationIT extends MemberRegisterSupport {
 
         assertNoMail();
         assertThat(rowsIn("invitation")).isZero();
+    }
+
+    @Test
+    void aMemberAtTheLimitCannotInviteUntilTheOldestIsADayOld() throws Exception {
+        sent(InvitationService.HOUSEHOLD_LIMIT - 1, "1 hour");
+        erikInvites(OLLE_EMAIL).andExpect(status().isAccepted());
+        awaitMail();
+        forgetMails();
+
+        erikInvites(OLLE_EMAIL).andExpect(status().isTooManyRequests());
+        assertRedirect(mockMvc.perform(post("/medlem/hushall/" + olle + "/inbjudan")
+                        .param("email", OLLE_EMAIL)
+                        .with(asMember(erikAccount, ERIK_EMAIL))
+                        .with(csrf()))
+                .andExpect(flash().attribute("error", "Du har skickat 20 inbjudningar det senaste dygnet och kan"
+                        + " inte skicka fler just nu. Försök igen i morgon, eller kontakta föreningen."))
+                .andReturn(), "/medlem");
+        assertNoMail();
+
+        adminInvites(olle, OLLE_EMAIL).andExpect(status().isAccepted());
+        awaitMail();
+        forgetMails();
+        jdbc.sql("UPDATE household_invitation_sent SET sent_at = sent_at - interval '24 hours'").update();
+        erikInvites(OLLE_EMAIL).andExpect(status().isAccepted());
+        awaitMail();
+    }
+
+    @Test
+    void aRefusedInvitationIsNotCounted() throws Exception {
+        erikInvites(ERIK_EMAIL).andExpect(status().isConflict());
+
+        assertThat(rowsIn("household_invitation_sent")).isZero();
+    }
+
+    /// Without the lock every one of them counts before any other has inserted, and all pass.
+    @Test
+    void invitationsSentAtOnceStillStopAtTheLimit() throws Exception {
+        sent(InvitationService.HOUSEHOLD_LIMIT - 1, "1 hour");
+        int requests = 8;
+        CountDownLatch start = new CountDownLatch(1);
+        List<Future<Boolean>> results = new ArrayList<>();
+        try (ExecutorService threads = Executors.newFixedThreadPool(requests)) {
+            for (int request = 0; request < requests; request++) {
+                results.add(threads.submit(() -> {
+                    start.await();
+                    try {
+                        invitations.inviteToHousehold(new AccountId(erikAccount), new MemberId(olle),
+                                new InvitationRequest(OLLE_EMAIL));
+                        return true;
+                    } catch (TooManyInvitations e) {
+                        return false;
+                    }
+                }));
+            }
+            start.countDown();
+            long allowed = 0;
+            for (Future<Boolean> result : results) {
+                if (result.get()) {
+                    allowed++;
+                }
+            }
+
+            assertThat(allowed).isEqualTo(1);
+        }
+    }
+
+    @Test
+    void theJobDeletesTheCountOfADayAgo() {
+        sent(1, "25 hours");
+        sent(1, "23 hours");
+
+        expiredInvitations.delete();
+
+        assertThat(rowsIn("household_invitation_sent")).isEqualTo(1);
+    }
+
+    /// Counts `count` invitations from Erik, sent `ago`.
+    private void sent(int count, String ago) {
+        jdbc.sql("INSERT INTO household_invitation_sent (account_id, sent_at)"
+                        + " SELECT ?, now() - CAST(? AS INTERVAL) FROM generate_series(1, ?)")
+                .param(erikAccount)
+                .param(ago)
+                .param(count)
+                .update();
+    }
+
+    private ResultActions erikInvites(String email) throws Exception {
+        return mockMvc.perform(post("/api/member/household/invitations")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"memberId\": " + olle + ", \"email\": \"" + email + "\"}")
+                .with(asMember(erikAccount, ERIK_EMAIL))
+                .with(csrf()));
     }
 
     private ResultActions adminInvites(long member, String email) throws Exception {

@@ -1,12 +1,12 @@
 ---
 created: 2026-11-11
 provenance: agent
-description: PostgreSQL tables and relationships after Flyway V18, with storage boundaries and deletion rules.
+description: PostgreSQL tables and relationships after Flyway V19, with storage boundaries and deletion rules.
 ---
 
 # Data model
 
-[Architecture](../architecture.md) gives the runtime and code map. These diagrams describe the schema produced by [Flyway V1 through V18](../../src/main/resources/db/migration/) at [b7247ec](https://github.com/AlexanderReaper7/teaterihuskvarna/commit/b7247ecb138611c50bfe6a1cb7a55c40bd013ba6). All 20 application/framework tables appear in the diagrams or the standalone-table list. Flyway's own migration-history table is outside this model. Fields are selected keys and fields needed to understand a relationship, not a full column catalogue.
+[Architecture](../architecture.md) gives the runtime and code map. These diagrams describe the schema produced by [Flyway V1 through V18](../../src/main/resources/db/migration/) at [b7247ec](https://github.com/AlexanderReaper7/teaterihuskvarna/commit/b7247ecb138611c50bfe6a1cb7a55c40bd013ba6), and `household_invitation_sent` from V19, added on 2026-12-26. All 21 application/framework tables appear in the diagrams or the standalone-table list. Flyway's own migration-history table is outside this model. Fields are selected keys and fields needed to understand a relationship, not a full column catalogue.
 
 `||` means exactly one, `o|` means zero or one, and `o{` means zero or more. Each relationship names a database foreign-key column; the administrator loop combines two foreign keys with the same endpoints. Optionality follows nullability and uniqueness in SQL, not a desired business rule. Standalone tables have no database foreign keys.
 
@@ -36,10 +36,16 @@ erDiagram
         varchar token_hash UK
         timestamptz expires_at
     }
+    household_invitation_sent {
+        bigint id PK
+        bigint account_id FK
+        timestamptz sent_at
+    }
     household o|..o{ member : household_id
     member o|..o{ household : owner_member_id
     member ||..o| account : member_id
     member ||..o| invitation : member_id
+    account ||..o{ household_invitation_sent : account_id
 ```
 
 A member is a person; an account is that person's login and email address. A household member can exist without an account. Administrator accounts are separate, and the same email address may appear in both account types. The two email indexes compare `LOWER(email)` within their respective tables.
@@ -80,7 +86,7 @@ erDiagram
 
 The household's nullable `owner_member_id` means administrators manage it when no member owns it. SQL allows a member to own several households and does not require the owner to belong to that household; the service rules are stricter. A fee is unique on `(member_id, year)`, with amounts in integer öre. Fee status is computed, not a stored paid/unpaid column. A household fee retains `household_id` when its payer is deleted. See [ADR 0025 (Member register in the application)](../decisions/0025-member-register-in-the-application.md).
 
-Deleting a member cascades to its account and invitation. Fee references to the member, household or marking administrator become null when the referenced row is deleted. Deleting a household owner sets the owner column to null; deleting a household with members still pointing to it is blocked by the foreign key. Removing an administrator normally marks the row with `removed_at`, preserving attribution.
+Deleting a member cascades to its account and invitation, and deleting an account to its `household_invitation_sent` rows. Those rows count what one account has sent in 24 hours, and an hourly job deletes older ones. Fee references to the member, household or marking administrator become null when the referenced row is deleted. Deleting a household owner sets the owner column to null; deleting a household with members still pointing to it is blocked by the foreign key. Removing an administrator normally marks the row with `removed_at`, preserving attribution.
 
 ## Offers and volunteer bookings
 
@@ -193,7 +199,7 @@ The Brevo contact queue is not another table. V17's triggers add `kind = 'brevo-
 
 ## Verification
 
-Checked on 2026-11-11 against [b7247ec](https://github.com/AlexanderReaper7/teaterihuskvarna/commit/b7247ecb138611c50bfe6a1cb7a55c40bd013ba6).
+Checked on 2026-11-11, before V19, against [b7247ec](https://github.com/AlexanderReaper7/teaterihuskvarna/commit/b7247ecb138611c50bfe6a1cb7a55c40bd013ba6).
 
 All 18 migration files were applied in numeric order with `psql -v ON_ERROR_STOP=1` to an empty disposable PostgreSQL container using the pinned `postgres:18.6-alpine` image. No existing database was used. The result was `20 tables, 16 foreign keys`.
 

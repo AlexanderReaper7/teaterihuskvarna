@@ -92,7 +92,7 @@ The first administrator account comes from configuration at startup, when none e
 
 A membership application (R005) registers one person. The applicant gets a confirmation link, and the application becomes a member with an account when they follow it. In the browser that sent the application, the welcome page then logs them in without a login mail; anywhere else it leads to the login page, because the confirmation link works in any browser and a login link must not ([0015](decisions/0015-login-links-on-spring-security.md)). An application nobody confirms is deleted after 24 hours. The page gives the same response when the address already belongs to an account; that account gets a mail with a login link instead of a confirmation link, which works only in the browser that filled in the form, and the login page for any other device. The form therefore falls under the same rate limit as the login page. What R005 creates is provisional, see [open-questions.md](open-questions.md).
 
-An invitation is valid for 7 days by default, and the lifetime is configurable. It is longer than an application's 24 hours because a logged-in member or an administrator sends it, so the bot argument does not apply, and the recipient may not read their mail for days. The sender can send it again.
+An invitation is valid for 7 days by default, and the lifetime is configurable. It is longer than an application's 24 hours because a logged-in member or an administrator sends it, so the bot argument does not apply, and the recipient may not read their mail for days. The sender can send it again. A member can send 20 in 24 hours, resends included, and an administrator any number.
 
 ## The application prepares mailings and Brevo sends them
 
