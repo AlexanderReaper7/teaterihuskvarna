@@ -49,6 +49,10 @@ interface MemberRepository extends JpaRepository<Member, Long> {
     @Query("select m from Member m left join fetch m.household order by lower(m.fullName), m.id")
     List<Member> findAllByName();
 
+    /// @return every member who is in a household, by name, with the household loaded
+    @Query("select m from Member m join fetch m.household order by lower(m.fullName), m.id")
+    List<Member> findAllInHouseholds();
+
     /// @param householdId a household
     /// @return the household's members by name
     @Query("select m from Member m where m.household.id = :householdId order by lower(m.fullName), m.id")

@@ -15,9 +15,9 @@ import se.teaterihuskvarna.login.AdministratorId;
 
 /// A PDF for members, with the file itself in `content`.
 ///
-/// Loading this entity loads the file. The lists therefore read a projection
-/// ([MemberDocumentRepository#findSummaries]) and never the entity; only a
-/// download loads it.
+/// Loading this entity loads the file, and twice over. The lists and the
+/// download therefore read projections ([MemberDocumentRepository]) and never
+/// the entity, which only an upload makes.
 ///
 /// Column lengths mirror `V8__member_documents.sql`, which `EntityColumnsIT` checks:
 /// `docs/decisions/0012-jpa-over-a-schema-flyway-owns.md`.
@@ -96,11 +96,6 @@ public class MemberDocument {
 
     public String getFilename() {
         return filename;
-    }
-
-    /// @return a copy of the PDF
-    public byte[] getContent() {
-        return content.clone();
     }
 
     public int getSizeBytes() {

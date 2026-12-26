@@ -88,4 +88,8 @@ USER app
 COPY --from=build /build/target/*.jar /app/application.jar
 
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "/app/application.jar"]
+# Java takes at most a quarter of the machine's memory for its heap unless told
+# otherwise: 256 MB on a host with 1 GB, where 2 of 10 downloads of a 10 MB
+# document at once failed for want of memory on 2026-12-26. Half leaves the rest
+# to PostgreSQL, Traefik and Java's own memory outside the heap.
+ENTRYPOINT ["java", "-XX:MaxRAMPercentage=50", "-jar", "/app/application.jar"]

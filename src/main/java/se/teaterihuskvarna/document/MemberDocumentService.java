@@ -86,8 +86,8 @@ public class MemberDocumentService {
     /// @return the file and its name
     /// @throws NoSuchDocument if no document has the id
     public DocumentFile file(long id) {
-        MemberDocument document = documents.findById(id).orElseThrow(NoSuchDocument::new);
-        return new DocumentFile(document.getFilename(), new ByteArrayResource(document.getContent()));
+        MemberDocumentRepository.StoredFile file = documents.findFile(id).orElseThrow(NoSuchDocument::new);
+        return new DocumentFile(file.getFilename(), new ByteArrayResource(file.getContent()));
     }
 
     /// @param id the document
