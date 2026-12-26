@@ -6,7 +6,7 @@ description: How to take a work item from its issue to main, step by step, with 
 
 # Branches, commits and pull requests
 
-Every change reaches `main` through a pull request, and only Alexander merges it. The one exception is Dependabot's minor and patch updates, which merge by themselves when their checks pass. This guide takes one work item from its card to `main`, then covers reviewing someone else's. The rules come from [decisions/0020](decisions/0020-pull-requests-and-merging.md), and the board side of the same journey is in [onboarding](onboarding.md).
+Every change reaches `main` through a pull request, which anyone with write access may merge once its checks have passed. Dependabot's minor and patch updates merge by themselves when their checks pass. This guide takes one work item from its card to `main`, then covers reviewing someone else's. The rules come from [decisions/0020](decisions/0020-pull-requests-and-merging.md), and the board side of the same journey is in [onboarding](onboarding.md).
 
 Each step shows the terminal command and the same thing in VS Code. The terminal commands work in PowerShell and in Git Bash. In VS Code, the Source Control view is `Ctrl+Shift+G`, and the Command Palette is `Ctrl+Shift+P`.
 
@@ -63,7 +63,7 @@ In VS Code: press **Sync Changes** in Source Control. It sends your commits and 
 
 Open the repository on GitHub. It offers **Compare & pull request** for a branch you just pushed. Choose **Create draft pull request** from the arrow beside the green button, then press **Draft pull request**. A draft says "not finished yet", and CI still builds it, so you find out early if something breaks. CI runs only on a branch that has a pull request.
 
-- **Title:** one sentence in English that says what the change does, such as `Show the next performance on the start page`. When Alexander merges, the title becomes the commit on `main`, so it is the one message that has to be good.
+- **Title:** one sentence in English that says what the change does, such as `Show the next performance on the start page`. At the merge, the title becomes the commit on `main`, so it is the one message that has to be good.
 - **Description:** the template asks for the issue and how you tested. Keep the line `Closes #<number>` with your issue's number. When the pull request is merged, GitHub closes the issue and the card moves to Done.
 
 The check `pull request / closes-an-issue` fails when the description closes no issue. To fix it, edit the description and add the line. Saving the edit runs the check again.
@@ -96,14 +96,14 @@ Never rebase a branch you have pushed, and never force-push. If a push is refuse
 When the work is done and CI is green:
 
 1. Press **Ready for review** in the merge box at the bottom of the pull request.
-2. Ask a teammate to review it. Alexander merges only after a teammate has approved it, because the customer's plan says every change is reviewed by at least one other student.
+2. Ask a teammate to review it. It is merged only after a teammate has approved it, because the customer's plan says every change is reviewed by at least one other student.
 3. Move your card to **In review**, as in [onboarding](onboarding.md).
 
 If the reviewer asks for changes, move the card back to **In progress**, commit the changes on the same branch and push. The pull request updates by itself, so do not open a new one. When you are done, move the card to **In review** again and tell the reviewer.
 
 ## 6. After the merge
 
-Alexander merges, and GitHub deletes the branch on GitHub. Clean up your machine and start the next item from `main`.
+When a teammate has approved the pull request and its checks have passed, press **Squash and merge**. GitHub then deletes the branch on GitHub. Clean up your machine and start the next item from `main`.
 
 In a terminal:
 
@@ -136,7 +136,7 @@ When In review is full, reviewing is the most useful thing you can do, see [Limi
    - **Request changes** when something must change first. The author moves the card back to In progress.
    - **Comment** when you have questions but no verdict yet.
 
-Never press the merge button, even though GitHub shows it to you. Alexander merges after your approval.
+After your approval, you or the author may merge it, once its checks have passed. GitHub shows the merge button before that too, so look at the checks first.
 
 ## When there is no issue
 

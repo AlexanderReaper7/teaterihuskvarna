@@ -20,7 +20,7 @@
 #   a manifest names. For one only a lockfile names, as most security updates
 #   are, it has none, and the two versions the same commit message gives are
 #   compared instead. A major update, an update that removes a dependency, and
-#   the pmd and temurin updates stay open for the owner.
+#   the pmd and temurin updates stay open, to be merged by hand.
 # - Every commit on it is Dependabot's own: authored by dependabot[bot],
 #   committed by GitHub (web-flow) and signed by GitHub. Anyone with write
 #   access can push to a Dependabot branch, and a commit can name any author,
@@ -88,8 +88,8 @@ PULLS=$(gh api graphql -F owner="$OWNER" -F name="$NAME" -F base="$BASE" -f quer
     }' --jq '[.data.repository.pullRequests.nodes[]
         | select(.author.__typename == "Bot" and .author.login == "dependabot")]')
 
-# Prints why a pull request outside a -minor-and-patch group is the owner's to
-# merge, or nothing when every update in it is a minor or a patch one. Reads
+# Prints why a pull request outside a -minor-and-patch group is left to be
+# merged by hand, or nothing when every update in it is a minor or a patch one. Reads
 # the message of the newest commit, which judge has found to be Dependabot's
 # own before it asks. Its end lists the updates:
 #
@@ -116,7 +116,7 @@ owner_reason() {
         | [$updates[]
             | . as $update
             | if .group != "" then "\(.name) is in the group \(.group)"
-              elif .name | test($owner) then "\(.name) waits for the owner"
+              elif .name | test($owner) then "\(.name) is merged by hand"
               elif .type | IN("version-update:semver-minor", "version-update:semver-patch") then empty
               elif .type != "" then "\(.name) is \(.type | ltrimstr("version-update:"))"
               elif any($steps[]; .name == $update.name and .to == $update.version
