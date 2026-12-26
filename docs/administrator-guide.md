@@ -251,6 +251,10 @@ Så här tar du bort en administratör:
 
 Administratören loggas ut överallt, och dess lösenordsnycklar tas bort. En borttagen administratör kan läggas till igen, och lägger då till sina lösenordsnycklar på nytt. Du kan inte ta bort dig själv; be en annan administratör göra det. Systemet vägrar också när bara två administratörer finns kvar, eftersom projektplanen kräver att minst två i styrelsen har tillgång.
 
+Öppna **Visa borttagningslogg** under administratörerna för att granska borttagningar och återställningar. Varje rad visar tid, händelse, vilken administratör som berördes, vem som utförde åtgärden och från vilken enhet.
+
+![Borttagningsloggen på administrationsöversikten](administrator-guide/removalLog.png)
+
 ## När något går fel
 
 Kontakta systemets förvaltare: *ingen är utsedd än*. Vem som förvaltar systemet efter praktikperioden är fråga C2 i [open-questions.md](open-questions.md).
