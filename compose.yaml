@@ -3,7 +3,7 @@
 
 services:
   proxy:
-    image: traefik:v3.8.2
+    image: traefik:v3.8.3
     restart: unless-stopped
     command:
       # Routes come from labels on the services below. Only a container that
